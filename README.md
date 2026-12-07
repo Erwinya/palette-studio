@@ -8,7 +8,7 @@ Flutter desktop/mobile demo.
 
 Complete: contrast helpers, accessible studio UI, lint config, unit tests, and CI. CI workflow included.
 
-Contrast checks use WCAG-ish thresholds: `4.5:1` for AA body text and `3.0:1` for AA large text.
+Contrast checks use WCAG-ish thresholds: `aaBodyContrast` (`4.5:1`) for AA body text and `aaLargeContrast` (`3.0:1`) for AA large text. Use `meetsAaBody` / `meetsAaLarge`, `formatContrastRatio`, and `tryParseHex` from `contrast.dart`.
 
 ## Setup
 
@@ -20,6 +20,7 @@ flutter run
 ## Test
 
 ```powershell
+flutter analyze
 flutter test
 ```
 
@@ -29,7 +30,9 @@ flutter test
 import 'package:palette_studio/contrast.dart';
 
 final ratio = contrastRatio(Colors.black, Colors.white);
+final passesBody = meetsAaBody(Colors.black, Colors.white);
 final hex = hexOf(Colors.teal);
+final parsed = tryParseHex('#245B4A');
 ```
 
 ## License
