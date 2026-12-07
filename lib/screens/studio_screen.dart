@@ -84,12 +84,14 @@ class _StudioScreenState extends State<StudioScreen> {
           Semantics(
             label: 'Hue slider',
             child: Slider(
-              value: HSVColor.fromColor(_fg).hue,
-              max: 359,
+              value: HSVColor.fromColor(_fg).hue.clamp(0, 360),
+              max: 360,
               label: 'Hue',
               onChanged: (v) {
                 setState(() {
-                  _palette[_selected] = HSVColor.fromColor(_fg).withHue(v).toColor();
+                  final hue = v % 360;
+                  _palette[_selected] =
+                      HSVColor.fromColor(_fg).withHue(hue).toColor();
                 });
               },
             ),
@@ -119,9 +121,17 @@ class _StudioScreenState extends State<StudioScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Contrast ratio: ${ratio.toStringAsFixed(2)} : 1'),
-                        Text(ratio >= 4.5 ? 'AA body text: PASS' : 'AA body text: FAIL'),
-                        Text(ratio >= 3.0 ? 'AA large text: PASS' : 'AA large text: FAIL'),
+                        Text('Contrast ratio: ${formatContrastRatio(ratio)}'),
+                        Text(
+                          meetsAaBody(_fg, _bg)
+                              ? 'AA body text: PASS'
+                              : 'AA body text: FAIL',
+                        ),
+                        Text(
+                          meetsAaLarge(_fg, _bg)
+                              ? 'AA large text: PASS'
+                              : 'AA large text: FAIL',
+                        ),
                       ],
                     ),
                   ),
@@ -135,7 +145,8 @@ class _StudioScreenState extends State<StudioScreen> {
         tooltip: 'Add random color',
         onPressed: () {
           setState(() {
-            _palette.add(Color(0xFF000000 | _random.nextInt(0xFFFFFF)));
+            final rgb = _random.nextInt(0x1000000);
+            _palette.add(Color(0xFF000000 | rgb));
           });
         },
         child: const Icon(Icons.add),
